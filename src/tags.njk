@@ -1,0 +1,14 @@
+---
+layout: base.njk
+title: Tags
+permalink: /tags/
+eleventyExcludeFromCollections: true
+---
+<h1>Tags</h1>
+{% if collections.tagList.length %}
+<ul class="tag-cloud">
+  {% for t in collections.tagList %}<li><a class="tag" href="/tags/{{ t | slugifyTag }}/">{{ t }} <small>{{ collections[t].length }}</small></a></li>{% endfor %}
+</ul>
+{% else %}
+<p>No posts are tagged yet. Add <code>tags: ["travel"]</code> to a post’s front matter to start.</p>
+{% endif %}

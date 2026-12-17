@@ -1,0 +1,83 @@
+# Fiona's Australian Blog
+
+The old WordPress blog (https://fionagiles.wordpress.com), moved to a plain static website built with [Eleventy](https://www.11ty.dev/). It is set up to live at **yourdomain.com/og-blog/**.
+
+## What's in here
+
+```
+fiona-blog/
+├─ src/
+│  ├─ posts/           one Markdown file per post (YYYY-MM-DD-slug.md)
+│  ├─ images/          all the photos, in the same YYYY/MM folders WordPress used
+│  ├─ about.md         the About page
+│  ├─ _data/site.json  blog title, tagline, author and web address
+│  ├─ _includes/       page layouts (base, post, page, post list)
+│  ├─ css/style.css    the look of the site
+│  ├─ index.njk        home page (newest posts first, 10 per page)
+│  ├─ archive.njk      every post, grouped by year
+│  ├─ tags.njk, tag.njk  tag pages (appear once posts have tags)
+│  └─ feed.njk         Atom feed at /og-blog/feed.xml
+├─ scripts/import-wordpress.mjs   the one-off importer from WordPress
+├─ wordpress-export/   the raw data downloaded from WordPress (a backup)
+├─ eleventy.config.mjs site settings (including the /og-blog/ prefix)
+└─ _site/              the finished website (made by the build; not saved in git)
+```
+
+## First-time setup
+
+You need [Node.js](https://nodejs.org/) (the LTS version). Then, in this folder:
+
+```powershell
+npm install
+```
+
+## Preview the site on your computer
+
+```powershell
+npx @11ty/eleventy --serve
+```
+
+(or `npm start`). Open the address it prints, usually http://localhost:8080/og-blog/. The page reloads by itself whenever you save a file. Press Ctrl+C to stop it.
+
+## Write a new post
+
+1. Create a new file in `src/posts/`, named with the date and a short name, for example `src/posts/2027-01-15-summer-in-perth.md`.
+2. Start it with this block (the "front matter"), then write the post underneath in [Markdown](https://www.markdownguide.org/basic-syntax/):
+
+   ```markdown
+   ---
+   title: "Summer in Perth"
+   date: 2027-01-15
+   permalink: "/2027/01/15/summer-in-perth/"
+   tags: ["perth", "summer"]
+   excerpt: "One or two sentences shown on the home page."
+   ---
+   It has been hot. Very hot.
+
+   ![The beach at sunset](/images/2027/01/beach.jpg)
+   ```
+
+3. Put any photos in `src/images/` (for example `src/images/2027/01/beach.jpg`) and link them as `/images/2027/01/beach.jpg`. Links that start with `/` get the `/og-blog/` prefix added automatically. Large phone photos are worth shrinking to about 2000 pixels wide first.
+4. Preview it, then build.
+
+`permalink` is optional; without it the post's address is made from the file name. `tags` and `excerpt` are optional too.
+
+## Build the site for publishing
+
+```powershell
+npx @11ty/eleventy
+```
+
+(or `npm run build`). The finished website is in `_site/`. Upload the **contents** of `_site/` to the `og-blog` folder on your web host.
+
+Before the first real publish, put your real web address in `src/_data/site.json` (`"url"`); the feed uses it. If the site will live somewhere other than `/og-blog/`, change `PATH_PREFIX` in `eleventy.config.mjs`.
+
+## Post addresses
+
+Every post keeps its old WordPress address, just under `/og-blog/`:
+`https://fionagiles.wordpress.com/2015/02/01/begin-again/` → `https://yourdomain.com/og-blog/2015/02/01/begin-again/`.
+That makes it simple to set up redirects from the old blog later.
+
+## Re-running the import
+
+`npm run import` downloads everything from the WordPress blog again (read-only: it changes nothing on WordPress). It **overwrites** the files in `src/posts/` and `src/about.md`, so don't run it after editing posts here. Its results are in `scripts/import-report.json`, including the 17 pictures from other websites that could no longer be downloaded (those sites are gone; the posts still point at the old address).

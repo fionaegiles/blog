@@ -1,0 +1,9 @@
+<ul class="post-list">
+{%- for post in postList %}
+  <li>
+    <a class="post-link" href="{{ post.url }}">{{ post.data.title }}</a>
+    <time datetime="{{ post | isoDate }}">{{ post | postDate }}</time>
+    {% if showExcerpt and post.data.excerpt %}<p>{{ post.data.excerpt }}</p>{% endif %}
+  </li>
+{%- endfor %}
+</ul>

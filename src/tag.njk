@@ -1,0 +1,15 @@
+---
+layout: base.njk
+pagination:
+  data: collections.tagList
+  size: 1
+  alias: tag
+permalink: /tags/{{ tag | slugifyTag }}/
+eleventyComputed:
+  title: "Posts tagged “{{ tag }}”"
+eleventyExcludeFromCollections: true
+---
+<h1>Posts tagged “{{ tag }}”</h1>
+{%- set postList = collections[tag] | reverse %}{% set showExcerpt = true %}
+{% include "post-list.njk" %}
+<p><a href="/tags/">All tags</a></p>

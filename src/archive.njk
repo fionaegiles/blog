@@ -1,0 +1,14 @@
+---
+layout: base.njk
+title: Archive
+permalink: /archive/
+---
+<h1>Archive</h1>
+<p class="years">{% for group in collections.postsByYear %}<a href="#y{{ group.year }}">{{ group.year }}</a>{% endfor %}</p>
+{% for group in collections.postsByYear %}
+<section id="y{{ group.year }}">
+  <h2>{{ group.year }} <small>{{ group.posts.length }} post{% if group.posts.length != 1 %}s{% endif %}</small></h2>
+  {%- set postList = group.posts %}{% set showExcerpt = false %}
+  {% include "post-list.njk" %}
+</section>
+{% endfor %}

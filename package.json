@@ -1,0 +1,22 @@
+{
+  "name": "fiona-blog",
+  "version": "1.0.0",
+  "description": "Fiona's blog, moved from WordPress to a static site",
+  "scripts": {
+    "start": "eleventy --serve",
+    "build": "eleventy",
+    "import": "node scripts/import-wordpress.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@11ty/eleventy": "^3.1.8",
+    "@11ty/eleventy-plugin-rss": "^3.1.0",
+    "@mixmark-io/domino": "^2.3.0",
+    "turndown": "^7.2.5",
+    "turndown-plugin-gfm": "^1.0.2"
+  },
+  "private": true
+}
