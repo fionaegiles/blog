@@ -34,3 +34,9 @@
 ## 2026-12-23 — Online repository lives under Fiona's GitHub account
 - Clive: the GitHub repository will not be under his account; Fiona will create it with hers.
 - Nothing is pushed until that repository exists and Clive or Fiona says to push. No remote is set yet.
+
+## 2026-12-23 — GitHub Pages: web copies in git, originals local only
+- Originals (1 GB, many with GPS location in EXIF) stay in `originals/`, ignored by git. Keeps the public repo small and avoids publishing location data.
+- `src/images/` holds 2000px web copies made by `npm run photos`; the build makes the 800/2000px WebP+JPEG versions from those. Re-encoding a 2000px copy loses a little quality, judged invisible on screen.
+- History was rewritten before the first push so no commit holds originals (a public repo's history is public forever).
+- One workflow builds both looks into one Pages site: current at `/blog/`, classic at `/blog/classic/`, photos stored once. Address settings are environment variables, so the future domain (`/og-blog/`) needs no code change.

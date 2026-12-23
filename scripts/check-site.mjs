@@ -4,7 +4,8 @@ import fs from "node:fs";
 import path from "node:path";
 
 const SITE = path.resolve(process.argv[2] || "_site");
-const PREFIX = "/og-blog/";
+const PREFIX = process.env.PATH_PREFIX || "/og-blog/";
+const SITE_URL = (process.env.SITE_URL || "https://yourdomain.com").replace(/\/$/, "");
 const files = [];
 (function walk(d) { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); e.isDirectory() ? walk(p) : files.push(p); } })(SITE);
 
@@ -19,7 +20,8 @@ for (const file of files.filter((f) => /\.(html|xml)$/.test(f))) {
   for (const m of html.matchAll(/\s(?:src|href)="([^"]+)"/g)) urls.push(m[1]);
   for (const m of html.matchAll(/\ssrcset="([^"]+)"/g)) for (const part of m[1].split(",")) urls.push(part.trim().split(/\s+/)[0]);
   for (let u of urls) {
-    u = u.replace(/^https:\/\/yourdomain\.com/, "");
+    if (process.env.ALT_LOOK_URL && u === process.env.ALT_LOOK_URL) continue; // the other look is a separate build
+    if (u.startsWith(SITE_URL)) u = u.slice(SITE_URL.length);
     if (!u.startsWith(PREFIX)) continue;
     const rel = decodeURI(u.slice(PREFIX.length).split("#")[0].split("?")[0]);
     let target = path.join(SITE, rel);
@@ -38,7 +40,7 @@ for (const file of files.filter((f) => /\.(html|xml)$/.test(f))) {
     const bodyMatch = html.match(/<div class="(?:entry )?post-body"[^>]*>([\s\S]*?)(?:<\/article>|<br class="clear">)/);
     if (bodyMatch) {
       const body = bodyMatch[1];
-      counts.photoLinksToLarge += (body.match(/<a href="\/og-blog\/img\/[^"]+"><picture/g) || []).length;
+      counts.photoLinksToLarge += (body.match(new RegExp(`<a href="${PREFIX}img/[^"]+"><picture`, "g")) || []).length;
       counts.postPhotosNotLinked += (body.match(/<picture/g) || []).length - (body.match(/<a [^>]*href="[^"]*"[^>]*>\s*<picture/g) || []).length;
     }
   }
@@ -54,3 +56,4 @@ console.log(JSON.stringify({
   missingCount: missing.length,
   missing: missing.slice(0, 20),
 }, null, 2));
+if (missing.length) process.exitCode = 1;

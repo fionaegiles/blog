@@ -44,7 +44,7 @@
     </div>
 
     <footer id="footer">
-      <small>© {{ site.author }} · <a href="/feed.xml">Subscribe by feed</a></small>
+      <small>© {{ site.author }} · <a href="/feed.xml">Subscribe by feed</a>{% if altLook %} · <a href="{{ altLook.url }}">{{ altLook.name }}</a>{% endif %}</small>
     </footer>
   </div>
 </div>

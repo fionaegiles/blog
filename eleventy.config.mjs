@@ -3,8 +3,12 @@ import pluginRss from "@11ty/eleventy-plugin-rss";
 import fs from "node:fs";
 import Image, { eleventyImageTransformPlugin } from "@11ty/eleventy-img";
 
-// The site is served from https://yourdomain.com/og-blog/ — change PATH_PREFIX if that moves.
-const PATH_PREFIX = "/og-blog/";
+// Where the site lives. Defaults suit the future domain (https://yourdomain.com/og-blog/); the GitHub Pages
+// workflow overrides them, e.g. PATH_PREFIX=/blog/ and SITE_URL=https://fionaegiles.github.io.
+//   PATH_PREFIX   folder the site is served from (must start and end with "/")
+//   SITE_URL      web address for the feed (otherwise "url" in src/_data/site.json)
+//   ALT_LOOK_URL  full address of the other look; when set, the footer links to it
+const PATH_PREFIX = process.env.PATH_PREFIX || "/og-blog/";
 
 // Photos: the full-size originals stay in src/images/ and are NOT copied to the site.
 // The build makes web copies instead (800px and 2000px wide, WebP + JPEG) in _site/img/.
@@ -48,6 +52,9 @@ export function makeConfig(themeName = "current") {
   eleventyConfig.addPlugin(pluginRss);
 
   for (const dir of theme.assets) eleventyConfig.addPassthroughCopy(dir);
+  eleventyConfig.addGlobalData("pathPrefix", PATH_PREFIX);
+  eleventyConfig.addGlobalData("siteUrl", () => process.env.SITE_URL || JSON.parse(fs.readFileSync("src/_data/site.json", "utf8")).url);
+  eleventyConfig.addGlobalData("altLook", process.env.ALT_LOOK_URL ? { url: process.env.ALT_LOOK_URL, name: themeName === "classic" ? "Current look" : "Classic look" } : null);
   // The other theme's layouts are not pages of this build.
   eleventyConfig.ignores.add(theme.otherIncludes);
 

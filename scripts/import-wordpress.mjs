@@ -7,7 +7,8 @@
 //   wordpress-export/*.json   raw API responses (a backup of the original HTML)
 //   src/posts/*.md            one Markdown file per post
 //   src/about.md              the About page
-//   src/images/...            every WordPress-hosted image used by the posts (full size)
+//   originals/...             every WordPress-hosted image used by the posts (full size; not in git)
+//                             then run "npm run photos" to make the web copies in src/images/
 //   scripts/import-report.json  counts and anything that failed
 //
 // Re-running overwrites the generated posts; images already downloaded are skipped.
@@ -23,7 +24,7 @@ const SITE = "fionagiles.wordpress.com";
 const API = `https://public-api.wordpress.com/rest/v1.1/sites/${SITE}`;
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SRC = path.join(ROOT, "src");
-const IMG_DIR = path.join(SRC, "images");
+const IMG_DIR = path.join(ROOT, "originals"); // full-size originals, kept locally, not in git
 
 const report = { posts: 0, pages: 0, images: { downloaded: 0, skipped_existing: 0, failed: [] }, external_images_left_as_links: [] };
 
@@ -135,7 +136,8 @@ function excerptOf(html, words = 45) {
 }
 
 async function download(local, original) {
-  const dest = path.join(SRC, ...local.split("/").filter(Boolean));
+  // "/images/2015/08/x.jpg" -> originals/2015/08/x.jpg (then: npm run photos -> src/images/2015/08/x.jpg)
+  const dest = path.join(IMG_DIR, ...local.replace(/^\/images\//, "").split("/").filter(Boolean));
   try { await fs.access(dest); report.images.skipped_existing++; return; } catch {}
   await fs.mkdir(path.dirname(dest), { recursive: true });
   // If the original host is gone, WordPress's image CDN (i0.wp.com) often still has a copy.

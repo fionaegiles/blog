@@ -1,0 +1,90 @@
+# Builds both looks of the blog and publishes them on GitHub Pages:
+#   https://fionaegiles.github.io/blog/          current look
+#   https://fionaegiles.github.io/blog/classic/  classic look (like the old WordPress blog)
+# Runs on every push to main, or by hand from the Actions tab ("Run workflow").
+# Needs Settings > Pages > Source: "GitHub Actions" (set once by the repository owner).
+name: Publish to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  SITE_URL: https://${{ github.repository_owner }}.github.io
+  REPO_PATH: /${{ github.event.repository.name }}/
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+
+      - run: npm ci
+
+      # Resized photos take ~10 minutes to make from scratch; keep them between runs.
+      - name: Reuse resized photos from the last run
+        uses: actions/cache@v4
+        with:
+          path: _site/img
+          key: img-${{ hashFiles('src/images/**', 'eleventy.config.mjs') }}
+          restore-keys: img-
+
+      - name: Build current look
+        env:
+          PATH_PREFIX: ${{ env.REPO_PATH }}
+          ALT_LOOK_URL: ${{ env.SITE_URL }}${{ env.REPO_PATH }}classic/
+        run: npx @11ty/eleventy
+
+      - name: Build classic look
+        env:
+          PATH_PREFIX: ${{ env.REPO_PATH }}classic/
+          ALT_LOOK_URL: ${{ env.SITE_URL }}${{ env.REPO_PATH }}
+        run: |
+          mkdir -p _site-classic/img
+          cp -r _site/img/. _site-classic/img/   # same photos, so nothing needs re-making
+          npx @11ty/eleventy --config=eleventy.classic.config.mjs
+
+      - name: Check both builds
+        run: |
+          PATH_PREFIX="$REPO_PATH" ALT_LOOK_URL="${SITE_URL}${REPO_PATH}classic/" node scripts/check-site.mjs _site
+          PATH_PREFIX="${REPO_PATH}classic/" ALT_LOOK_URL="${SITE_URL}${REPO_PATH}" node scripts/check-site.mjs _site-classic
+
+      - name: Combine (classic under /classic/, photos stored once)
+        run: |
+          mkdir public
+          cp -r _site/. public/
+          cp -r _site-classic/. public/classic/
+          cp -rn public/classic/img/. public/img/
+          rm -rf public/classic/img
+          grep -rl --include='*.html' --include='*.xml' "${REPO_PATH}classic/img/" public/classic \
+            | xargs -r sed -i "s#${REPO_PATH}classic/img/#${REPO_PATH}img/#g"
+          du -sh public
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -3,7 +3,7 @@ permalink: /feed.xml
 eleventyExcludeFromCollections: true
 ---
 <?xml version="1.0" encoding="utf-8"?>
-{%- set base = site.url + "/og-blog/" %}
+{%- set base = siteUrl + pathPrefix %}
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="{{ site.language }}">
   <title>{{ site.title }}</title>
   <subtitle>{{ site.description }}</subtitle>
@@ -13,13 +13,13 @@ eleventyExcludeFromCollections: true
   <id>{{ base }}</id>
   <author><name>{{ site.author }}</name></author>
   {%- for post in collections.posts | head(20) %}
-  {%- set absoluteUrl = site.url + "/og-blog" + post.url %}
+  {%- set absoluteUrl = siteUrl + pathPrefix + (post.url | replace("/", "", 1)) %}
   <entry>
     <title>{{ post.data.title }}</title>
     <link href="{{ absoluteUrl }}"/>
     <updated>{{ post.date | dateToRfc3339 }}</updated>
     <id>{{ absoluteUrl }}</id>
-    <content type="html">{{ post.content | feedImages | absoluteLinks(site.url) }}</content>
+    <content type="html">{{ post.content | feedImages | absoluteLinks(siteUrl) }}</content>
   </entry>
   {%- endfor %}
 </feed>

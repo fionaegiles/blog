@@ -27,7 +27,7 @@
   </main>
   <footer class="site-footer">
     <div class="wrap">
-      <p>© {{ site.author }} · <a href="/feed.xml">Subscribe by feed</a></p>
+      <p>© {{ site.author }} · <a href="/feed.xml">Subscribe by feed</a>{% if altLook %} · <a href="{{ altLook.url }}">{{ altLook.name }}</a>{% endif %}</p>
     </div>
   </footer>
 </body>

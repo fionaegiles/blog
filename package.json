@@ -8,7 +8,8 @@
     "import": "node scripts/import-wordpress.mjs",
     "start:classic": "eleventy --config=eleventy.classic.config.mjs --serve --port=8081",
     "build:classic": "eleventy --config=eleventy.classic.config.mjs",
-    "check": "node scripts/check-site.mjs _site && node scripts/check-site.mjs _site-classic"
+    "check": "node scripts/check-site.mjs _site && node scripts/check-site.mjs _site-classic",
+    "photos": "node scripts/make-web-photos.mjs"
   },
   "keywords": [],
   "author": "",
@@ -19,6 +20,7 @@
     "@11ty/eleventy-img": "^7.1.1",
     "@11ty/eleventy-plugin-rss": "^3.1.0",
     "@mixmark-io/domino": "^2.3.0",
+    "sharp": "0.35.6",
     "turndown": "^7.2.5",
     "turndown-plugin-gfm": "^1.0.2"
   },
