@@ -30,3 +30,7 @@
 - The look is recreated in my own CSS from measurements; the theme's files and images are not copied. The header
   photo is Fiona's own upload.
 - Classic sidebar shows Archives and Subscribe (the original was empty) so readers can find older posts.
+
+## 2026-12-23 — Online repository lives under Fiona's GitHub account
+- Clive: the GitHub repository will not be under his account; Fiona will create it with hers.
+- Nothing is pushed until that repository exists and Clive or Fiona says to push. No remote is set yet.
