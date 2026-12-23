@@ -63,4 +63,6 @@ version as-is and create an alternative view based on the original.
 `git revert` this commit; delete `_site-classic/` (generated).
 
 ## Left
-- `_site.old-20261223/` still waiting on Clive's answer (not touched).
+- 2026-12-23: Clive approved deleting `_site.old-20261223/` (828 generated files, 1,020 MB; its 743 photos were
+  copies of `src/images`, checked by name and size). Deleted. Fiona prefers the current look as the main site;
+  the classic build is kept.
