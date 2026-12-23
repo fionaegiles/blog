@@ -7,7 +7,7 @@ layout: base.njk
     <p class="meta"><time datetime="{{ page | isoDate }}">{{ page | postDate }}</time>
     {%- if tags.length %} · {% for t in tags %}<a class="tag" href="/tags/{{ t | slugifyTag }}/">{{ t }}</a>{% endfor %}{% endif %}</p>
   </header>
-  <div class="post-body">
+  <div class="post-body" data-lightbox>
     {{ content | safe }}
   </div>
 </article>
@@ -18,3 +18,4 @@ layout: base.njk
   {% if prev %}<a class="older" href="{{ prev.url }}"><span>← Older</span>{{ prev.data.title }}</a>{% else %}<span></span>{% endif %}
   {% if next %}<a class="newer" href="{{ next.url }}"><span>Newer →</span>{{ next.data.title }}</a>{% endif %}
 </nav>
+<script src="/js/lightbox.js" defer></script>

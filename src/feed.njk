@@ -19,7 +19,7 @@ eleventyExcludeFromCollections: true
     <link href="{{ absoluteUrl }}"/>
     <updated>{{ post.date | dateToRfc3339 }}</updated>
     <id>{{ absoluteUrl }}</id>
-    <content type="html">{{ post.content | absoluteLinks(site.url) }}</content>
+    <content type="html">{{ post.content | feedImages | absoluteLinks(site.url) }}</content>
   </entry>
   {%- endfor %}
 </feed>

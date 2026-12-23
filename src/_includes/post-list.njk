@@ -1,6 +1,7 @@
 <ul class="post-list">
 {%- for post in postList %}
-  <li>
+  <li{% if showExcerpt %}{% set thumb = post.rawInput | firstImage %}{% if thumb %} class="has-thumb"{% endif %}{% endif %}>
+    {% if showExcerpt and thumb %}<a class="thumb" href="{{ post.url }}" tabindex="-1" aria-hidden="true"><img src="{{ thumb }}" alt="" sizes="9rem"></a>{% endif %}
     <a class="post-link" href="{{ post.url }}">{{ post.data.title }}</a>
     <time datetime="{{ post | isoDate }}">{{ post | postDate }}</time>
     {% if showExcerpt and post.data.excerpt %}<p>{{ post.data.excerpt }}</p>{% endif %}

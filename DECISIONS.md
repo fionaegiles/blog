@@ -1,0 +1,21 @@
+# Decisions
+
+## 2026-12-17 — Static site with Eleventy, served under /og-blog/
+- Eleventy (11ty) v3 with Nunjucks layouts and Markdown posts: simple, no database, output is plain files any host can serve.
+- `pathPrefix` is `/og-blog/` so the site can live at yourdomain.com/og-blog/.
+- Post URLs keep the WordPress shape `/YYYY/MM/DD/slug/`, so redirects from the old blog are a simple prefix change.
+- Posts are plain Markdown (`markdownTemplateEngine: false`) so text like `{{` in a post can never break the build.
+
+## 2026-12-23 — Photos: originals kept locally, only resized copies published
+- Clive's call: keep the full-size originals in this folder, but for now publish only smaller copies.
+- Originals stay in `src/images/` (same YYYY/MM layout as WordPress) and are **not** copied to `_site/`.
+- `@11ty/eleventy-img` (official Eleventy plugin, uses sharp) resizes every `<img src="/images/...">` at build
+  time into 800px and 2000px wide WebP + JPEG copies in `_site/img/`, with `width`/`height`, `loading="lazy"`, `srcset`/`sizes`.
+  Chosen over a separate resize script because it also writes the responsive HTML and skips images already done.
+- EXIF orientation is applied by eleventy-img (it rotates when the orientation tag needs it).
+- GIFs keep their animation (`sharpOptions.animated`).
+- Each photo is a link to its 2000px JPEG. A small home-made viewer (`src/js/lightbox.js`, no library) opens it
+  full screen with ‹ › buttons, arrow keys, swipe, Esc/×, a "3 / 12" counter and a loading spinner; it prefers the
+  2000px WebP when the browser supports it. Without JavaScript the link simply opens the 2000px JPEG.
+- Pictures still hosted on other sites (17 that could not be downloaded) are skipped by the resizer (`eleventy:ignore`).
+- To publish originals later: add `eleventyConfig.addPassthroughCopy("src/images")` and point the viewer/links at `/images/...`.

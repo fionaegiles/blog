@@ -8,16 +8,18 @@ The old WordPress blog (https://fionagiles.wordpress.com), moved to a plain stat
 fiona-blog/
 ├─ src/
 │  ├─ posts/           one Markdown file per post (YYYY-MM-DD-slug.md)
-│  ├─ images/          all the photos, in the same YYYY/MM folders WordPress used
+│  ├─ images/          the full-size original photos (kept here, NOT published)
 │  ├─ about.md         the About page
 │  ├─ _data/site.json  blog title, tagline, author and web address
 │  ├─ _includes/       page layouts (base, post, page, post list)
 │  ├─ css/style.css    the look of the site
+│  ├─ js/lightbox.js   the full-screen photo viewer
 │  ├─ index.njk        home page (newest posts first, 10 per page)
 │  ├─ archive.njk      every post, grouped by year
 │  ├─ tags.njk, tag.njk  tag pages (appear once posts have tags)
 │  └─ feed.njk         Atom feed at /og-blog/feed.xml
 ├─ scripts/import-wordpress.mjs   the one-off importer from WordPress
+├─ scripts/check-site.mjs         checks the built site for missing files
 ├─ wordpress-export/   the raw data downloaded from WordPress (a backup)
 ├─ eleventy.config.mjs site settings (including the /og-blog/ prefix)
 └─ _site/              the finished website (made by the build; not saved in git)
@@ -57,7 +59,7 @@ npx @11ty/eleventy --serve
    ![The beach at sunset](/images/2027/01/beach.jpg)
    ```
 
-3. Put any photos in `src/images/` (for example `src/images/2027/01/beach.jpg`) and link them as `/images/2027/01/beach.jpg`. Links that start with `/` get the `/og-blog/` prefix added automatically. Large phone photos are worth shrinking to about 2000 pixels wide first.
+3. Put any photos, full size, in `src/images/` (for example `src/images/2027/01/beach.jpg`) and use them as `/images/2027/01/beach.jpg`. The build makes the smaller copies (800 and 2000 pixels wide) and only those are published; clicking a photo opens the 2000-pixel copy full screen. The first build after adding photos takes a little longer.
 4. Preview it, then build.
 
 `permalink` is optional; without it the post's address is made from the file name. `tags` and `excerpt` are optional too.
@@ -68,7 +70,7 @@ npx @11ty/eleventy --serve
 npx @11ty/eleventy
 ```
 
-(or `npm run build`). The finished website is in `_site/`. Upload the **contents** of `_site/` to the `og-blog` folder on your web host.
+(or `npm run build`). The finished website is in `_site/` (about 330 MB, mostly the resized photos). Run `node scripts/check-site.mjs` to confirm nothing is missing. Upload the **contents** of `_site/` to the `og-blog` folder on your web host.
 
 Before the first real publish, put your real web address in `src/_data/site.json` (`"url"`); the feed uses it. If the site will live somewhere other than `/og-blog/`, change `PATH_PREFIX` in `eleventy.config.mjs`.
 
