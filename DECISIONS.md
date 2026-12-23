@@ -19,3 +19,14 @@
   2000px WebP when the browser supports it. Without JavaScript the link simply opens the 2000px JPEG.
 - Pictures still hosted on other sites (17 that could not be downloaded) are skipped by the resizer (`eleventy:ignore`).
 - To publish originals later: add `eleventyConfig.addPassthroughCopy("src/images")` and point the viewer/links at `/images/...`.
+
+## 2026-12-23 — Second "classic" look recreating the WordPress Freshy theme
+- Clive wants to keep the old blog's styling as an alternative while the current look stays as-is.
+- One codebase, two builds: `makeConfig("current" | "classic")` chooses layouts (`src/_includes` vs
+  `src/_includes-classic`), assets and output folder (`_site` vs `_site-classic`). Content, photos, viewer, feed
+  and URLs are shared, so the two can't drift apart.
+- A separate config file (`eleventy.classic.config.mjs`) instead of an environment variable: works the same in
+  PowerShell and other shells, no extra package.
+- The look is recreated in my own CSS from measurements; the theme's files and images are not copied. The header
+  photo is Fiona's own upload.
+- Classic sidebar shows Archives and Subscribe (the original was empty) so readers can find older posts.

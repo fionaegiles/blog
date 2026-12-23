@@ -9,14 +9,22 @@ const PATH_PREFIX = "/og-blog/";
 // Photos: the full-size originals stay in src/images/ and are NOT copied to the site.
 // The build makes web copies instead (800px and 2000px wide, WebP + JPEG) in _site/img/.
 // Pages show the copy that suits the screen; clicking opens the 2000px copy in the viewer.
-const IMAGE_OPTIONS = {
+const BASE_IMAGE_OPTIONS = {
   widths: [800, 2000],
   formats: ["webp", "jpeg"],
   urlPath: "/img/",
-  outputDir: "_site/img/",
   sharpOptions: { animated: true },          // keep the two GIFs animated
   sharpJpegOptions: { quality: 82, mozjpeg: true },
   sharpWebpOptions: { quality: 80 },
+};
+
+// Two looks share all content, photos, viewer, feed and URLs:
+//   current — the clean theme (src/_includes, src/css), built to _site/      (eleventy.config.mjs)
+//   classic — recreates the old WordPress "Freshy" look (src/_includes-classic, src/classic),
+//             built to _site-classic/                                         (eleventy.classic.config.mjs)
+const THEMES = {
+  current: { includes: "_includes", output: "_site", assets: ["src/css", "src/js"], otherIncludes: "src/_includes-classic/**" },
+  classic: { includes: "_includes-classic", output: "_site-classic", assets: ["src/classic", "src/js"], otherIncludes: "src/_includes/**" },
 };
 
 // Walk a posthtml tree, calling fn(node, ancestors) for every element.
@@ -30,13 +38,18 @@ function walk(nodes, fn, ancestors = []) {
   }
 }
 
-export default function (eleventyConfig) {
+export function makeConfig(themeName = "current") {
+  const theme = THEMES[themeName];
+  const IMAGE_OPTIONS = { ...BASE_IMAGE_OPTIONS, outputDir: `${theme.output}/img/` };
+
+  return function (eleventyConfig) {
   // Rewrites every root-relative link ("/2015/01/02/post/", "/img/...") to include the path prefix.
   eleventyConfig.addPlugin(HtmlBasePlugin);
   eleventyConfig.addPlugin(pluginRss);
 
-  eleventyConfig.addPassthroughCopy("src/css");
-  eleventyConfig.addPassthroughCopy("src/js");
+  for (const dir of theme.assets) eleventyConfig.addPassthroughCopy(dir);
+  // The other theme's layouts are not pages of this build.
+  eleventyConfig.ignores.add(theme.otherIncludes);
 
   // 1) Before resizing (runs first, priority is descending): only our own photos get resized.
   //    Pictures still hosted elsewhere (the few that could not be downloaded) are left alone.
@@ -161,6 +174,8 @@ export default function (eleventyConfig) {
     const { year, month, day } = postYmd(item);
     return `${year}-${month}-${day}`;
   });
+  // { year, month, day } for the classic theme's date block.
+  eleventyConfig.addFilter("ymd", (item) => postYmd(item));
 
   eleventyConfig.addFilter("slugifyTag", (t) => eleventyConfig.getFilter("slugify")(t));
   eleventyConfig.addFilter("head", (arr, n) => (n < 0 ? arr.slice(n) : arr.slice(0, n)));
@@ -172,9 +187,12 @@ export default function (eleventyConfig) {
 
   return {
     pathPrefix: PATH_PREFIX,
-    dir: { input: "src", includes: "_includes", data: "_data", output: "_site" },
+    dir: { input: "src", includes: theme.includes, data: "_data", output: theme.output },
     // Posts are plain Markdown: "{{" in a post is shown as written, not treated as template code.
     markdownTemplateEngine: false,
     htmlTemplateEngine: "njk",
   };
+  };
 }
+
+export default makeConfig("current");

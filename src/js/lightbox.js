@@ -2,8 +2,8 @@
 // Every photo in a post is a link to its large (2000px) copy; without JavaScript that link
 // just opens the picture. With JavaScript, clicking opens this viewer instead, with
 // < > buttons, left/right keys, swiping on phones, Esc or × to close, and a "3 / 12" counter.
-(() => {
-  const body = document.querySelector("[data-lightbox]");
+// Each [data-lightbox] block (one post) gets its own viewer, so a page listing several posts keeps them apart.
+const setUpLightbox = (body) => {
   if (!body || typeof HTMLDialogElement === "undefined") return;
 
   // The photo links in this post, in page order.
@@ -114,4 +114,5 @@
     startX = null;
     if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) show(index + (dx < 0 ? 1 : -1));
   });
-})();
+};
+document.querySelectorAll("[data-lightbox]").forEach(setUpLightbox);

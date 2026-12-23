@@ -1,0 +1,15 @@
+{#- Home and tag pages (showExcerpt true): whole posts, like the old blog's front page.
+    Archive page (showExcerpt false): a plain list of titles and dates. -#}
+{%- if showExcerpt %}
+  {%- for post in postList %}
+    {%- set entryTitle = post.data.title %}{% set entryUrl = post.url %}{% set entryDate = post | ymd %}
+    {%- set entryContent = post.content %}{% set entryCategories = post.data.categories %}{% set entryTags = post.data.tags %}
+    {% include "entry.njk" %}
+  {%- endfor %}
+{%- else %}
+<ul class="archive-list">
+  {%- for post in postList %}
+  <li><a href="{{ post.url }}">{{ post.data.title }}</a> <small>{{ post | postDate }}</small></li>
+  {%- endfor %}
+</ul>
+{%- endif %}

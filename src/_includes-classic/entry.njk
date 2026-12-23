@@ -1,0 +1,21 @@
+{#- One post the way the old blog showed it: title, date block on the right, justified text, categories.
+    Expects: entryTitle, entryUrl (link the title when set), entryDate (from the ymd filter),
+    entryContent, entryCategories, entryTags. -#}
+<div class="post">
+  <h2>{% if entryUrl %}<a href="{{ entryUrl }}" rel="bookmark">{{ entryTitle }}</a>{% else %}{{ entryTitle }}{% endif %}</h2>
+  {% if entryDate %}<small class="date"><time datetime="{{ entryDate.year }}-{{ entryDate.month }}-{{ entryDate.day }}">
+    <span class="date_day">{{ entryDate.day | int }}</span>
+    <span class="date_month">{{ entryDate.month }}</span>
+    <span class="date_year">{{ entryDate.year }}</span></time>
+  </small>{% endif %}
+  <div class="entry post-body" data-lightbox>
+    {{ entryContent | safe }}
+  </div>
+  <br class="clear">
+  {%- if entryTags and entryTags.length %}
+  <small class="postmetadata">Tags : {% for t in entryTags %}<a href="/tags/{{ t | slugifyTag }}/" rel="tag">{{ t }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</small>
+  {%- endif %}
+  {%- if entryCategories and entryCategories.length %}
+  <small class="postmetadata">Categories : {{ entryCategories | join(", ") }}</small>
+  {%- endif %}
+</div>

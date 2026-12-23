@@ -5,7 +5,10 @@
   "scripts": {
     "start": "eleventy --serve",
     "build": "eleventy",
-    "import": "node scripts/import-wordpress.mjs"
+    "import": "node scripts/import-wordpress.mjs",
+    "start:classic": "eleventy --config=eleventy.classic.config.mjs --serve --port=8081",
+    "build:classic": "eleventy --config=eleventy.classic.config.mjs",
+    "check": "node scripts/check-site.mjs _site && node scripts/check-site.mjs _site-classic"
   },
   "keywords": [],
   "author": "",

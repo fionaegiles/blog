@@ -1,0 +1,13 @@
+---
+layout: base.njk
+---
+{%- set entryTitle = title %}{% set entryUrl = false %}{% set entryDate = page | ymd %}
+{%- set entryContent = content %}{% set entryCategories = categories %}{% set entryTags = tags %}
+{% include "entry.njk" %}
+
+{%- set prev = collections.posts | getNextCollectionItem(page) %}
+{%- set next = collections.posts | getPreviousCollectionItem(page) %}
+<p class="navigation">
+  <span class="alignleft">{% if prev %}« <a href="{{ prev.url }}" rel="prev">{{ prev.data.title }}</a>{% endif %}</span>
+  <span class="alignright">{% if next %}<a href="{{ next.url }}" rel="next">{{ next.data.title }}</a> »{% endif %}</span>
+</p>

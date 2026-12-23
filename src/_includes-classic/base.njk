@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="{{ site.language }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if title and title != site.title and title != "Home" %}{{ title }} | {{ site.title }}{% else %}{{ site.title }} | {{ site.description }}{% endif %}</title>
+  <meta name="description" content="{{ excerpt or site.description }}">
+  <link rel="stylesheet" href="/classic/classic.css">
+  <link rel="alternate" type="application/atom+xml" title="{{ site.title }}" href="/feed.xml">
+</head>
+<body class="classic">
+{%- set isHome = page.url == "/" or page.url.startsWith("/page/") %}
+<div id="page">
+  <div id="wrapper">
+    <header id="header">
+      <div id="title">
+        <h1><a href="/">{{ site.title }}</a></h1>
+        <div class="description">{{ site.description }}</div>
+      </div>
+      <div id="title_image" role="img" aria-label="Slate rooftops and chimney pots"></div>
+    </header>
+
+    <nav id="menu" aria-label="Main">
+      <ul>
+        <li{% if isHome %} class="current"{% endif %}><a href="/"{% if isHome %} aria-current="page"{% endif %}>Home</a></li>
+        <li{% if page.url == "/about/" %} class="current"{% endif %}><a href="/about/"{% if page.url == "/about/" %} aria-current="page"{% endif %}>About</a></li>
+      </ul>
+    </nav>
+
+    <div id="frame">
+      <main id="content">
+        {{ content | safe }}
+      </main>
+      <aside id="sidebar">
+        <h2>Archives</h2>
+        <ul>
+          {%- for group in collections.postsByYear %}
+          <li><a href="/archive/#y{{ group.year }}">{{ group.year }}</a> <span>({{ group.posts.length }})</span></li>
+          {%- endfor %}
+        </ul>
+        <h2>Subscribe</h2>
+        <ul><li><a href="/feed.xml">Posts feed</a></li></ul>
+      </aside>
+    </div>
+
+    <footer id="footer">
+      <small>© {{ site.author }} · <a href="/feed.xml">Subscribe by feed</a></small>
+    </footer>
+  </div>
+</div>
+<script src="/js/lightbox.js" defer></script>
+</body>
+</html>

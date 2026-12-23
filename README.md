@@ -11,7 +11,9 @@ fiona-blog/
 │  ├─ images/          the full-size original photos (kept here, NOT published)
 │  ├─ about.md         the About page
 │  ├─ _data/site.json  blog title, tagline, author and web address
-│  ├─ _includes/       page layouts (base, post, page, post list)
+│  ├─ _includes/       page layouts for the current look (base, post, page, post list)
+│  ├─ _includes-classic/  page layouts for the classic look (like the old WordPress blog)
+│  ├─ classic/         classic look stylesheet and the blog's rooftop header photo
 │  ├─ css/style.css    the look of the site
 │  ├─ js/lightbox.js   the full-screen photo viewer
 │  ├─ index.njk        home page (newest posts first, 10 per page)
@@ -22,7 +24,9 @@ fiona-blog/
 ├─ scripts/check-site.mjs         checks the built site for missing files
 ├─ wordpress-export/   the raw data downloaded from WordPress (a backup)
 ├─ eleventy.config.mjs site settings (including the /og-blog/ prefix)
-└─ _site/              the finished website (made by the build; not saved in git)
+├─ eleventy.classic.config.mjs  settings for the classic look
+├─ _site/              the finished website, current look (made by the build; not saved in git)
+└─ _site-classic/      the finished website, classic look (made by the build; not saved in git)
 ```
 
 ## First-time setup
@@ -40,6 +44,17 @@ npx @11ty/eleventy --serve
 ```
 
 (or `npm start`). Open the address it prints, usually http://localhost:8080/og-blog/. The page reloads by itself whenever you save a file. Press Ctrl+C to stop it.
+
+## Two looks
+
+The same posts, photos and addresses can be built in two looks:
+
+| Look | What it is | Preview | Build (output folder) |
+|---|---|---|---|
+| Current | Clean, modern, readable | `npm start` → http://localhost:8080/og-blog/ | `npm run build` (`_site/`) |
+| Classic | Recreates the old WordPress "Freshy" look: grey page, black title bar, rooftop photo, glossy black menu with a lime tab, date block beside each post | `npm run start:classic` → http://localhost:8081/og-blog/ | `npm run build:classic` (`_site-classic/`) |
+
+Both previews can run at the same time. Publish whichever folder you prefer. `npm run check` checks both builds for missing files.
 
 ## Write a new post
 

@@ -1,9 +1,9 @@
 // Checks the built site in _site/: every local image/link it references exists, no originals were
-// copied, and lists resized files nothing refers to.   node scripts/check-site.mjs
+// copied, and lists resized files nothing refers to.   node scripts/check-site.mjs [_site | _site-classic]
 import fs from "node:fs";
 import path from "node:path";
 
-const SITE = path.resolve("_site");
+const SITE = path.resolve(process.argv[2] || "_site");
 const PREFIX = "/og-blog/";
 const files = [];
 (function walk(d) { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); e.isDirectory() ? walk(p) : files.push(p); } })(SITE);
@@ -35,7 +35,7 @@ for (const file of files.filter((f) => /\.(html|xml)$/.test(f))) {
       if (!/\swidth="/.test(m[0]) || !/\sheight="/.test(m[0])) counts.imgWithoutSize++;
       if (!/loading="lazy"/.test(m[0])) counts.imgWithoutLazy++;
     }
-    const bodyMatch = html.match(/<div class="post-body"[^>]*>([\s\S]*?)<\/article>/);
+    const bodyMatch = html.match(/<div class="(?:entry )?post-body"[^>]*>([\s\S]*?)(?:<\/article>|<br class="clear">)/);
     if (bodyMatch) {
       const body = bodyMatch[1];
       counts.photoLinksToLarge += (body.match(/<a href="\/og-blog\/img\/[^"]+"><picture/g) || []).length;
